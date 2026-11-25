@@ -84,6 +84,13 @@ return [
 
     'faker_locale' => env('APP_FAKER_LOCALE', 'en_US'),
 
+    'seed_accounts' => [
+        'admin_email' => env('SEED_ADMIN_EMAIL'),
+        'admin_password' => env('SEED_ADMIN_PASSWORD'),
+        'student_email' => env('SEED_STUDENT_EMAIL'),
+        'student_password' => env('SEED_STUDENT_PASSWORD'),
+    ],
+
     /*
     |--------------------------------------------------------------------------
     | Encryption Key

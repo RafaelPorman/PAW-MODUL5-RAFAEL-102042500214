@@ -1,37 +1,51 @@
-# Sistem Peminjaman Buku - Modul 4 (Starter Code Praktikan)
+# Sistem Peminjaman Buku - Modul 4 PAW
 
-Selamat datang di proyek praktikum **Modul 4: Pengembangan Aplikasi Web - Sistem Peminjaman Buku**.
+Aplikasi perpustakaan berbasis Laravel untuk mengelola buku, anggota, peminjaman, pengembalian, dan denda keterlambatan.
 
-## Langkah Awal Menjalankan Proyek:
-1. Pastikan server web dan database MySQL pada **XAMPP** atau **Laragon** sudah aktif.
-2. Buka terminal pada folder proyek ini.
-3. Jalankan perintah tautan symlink storage:
+## Persiapan
+
+1. Pastikan PHP, Composer, dan MySQL tersedia. Jalankan MySQL melalui XAMPP atau Laragon.
+2. Pasang dependency:
+
    ```bash
-   php artisan storage:link
+   composer install
    ```
-4. Buat migrasi penambahan kolom peran (`role`) pada tabel `users`:
+
+3. Buat file konfigurasi lokal dan application key:
+
    ```bash
-   php artisan make:migration add_role_to_users_table --table=users
+   cp .env.example .env
+   php artisan key:generate
    ```
-5. Buat migrasi penambahan kolom sampul (`cover`) pada tabel `buku`:
-   ```bash
-   php artisan make:migration add_cover_to_buku_table --table=buku
+
+   Di Windows Command Prompt gunakan `copy .env.example .env`.
+
+4. Atur koneksi database di `.env`, lalu isi kredensial akun seed secara lokal dengan email dan password kuat:
+
+   ```dotenv
+   SEED_ADMIN_EMAIL=
+   SEED_ADMIN_PASSWORD=
+   SEED_STUDENT_EMAIL=
+   SEED_STUDENT_PASSWORD=
    ```
-6. Jalankan migrasi:
-   ```bash
-   php artisan migrate
-   ```
-7. Buat middleware otorisasi peran:
-   ```bash
-   php artisan make:middleware RoleMiddleware
-   ```
-8. Lengkapi kode pada file-file bertanda `// TODO` sesuai instruksi pada modul.
-9. Jalankan seeder akun default:
-   ```bash
-   php artisan db:seed --class=AdminSeeder
-   ```
-10. Jalankan server lokal:
-    ```bash
-    php artisan serve
-    ```
-11. Buka `http://127.0.0.1:8000` di peramban web.
+
+   Kredensial ini wajib disetel sebelum menjalankan seeder dan tidak boleh dimasukkan ke repository.
+
+## Menjalankan aplikasi
+
+Jalankan migrasi, isi data contoh, buat symlink penyimpanan sampul, lalu mulai server:
+
+```bash
+php artisan migrate
+php artisan db:seed
+php artisan storage:link
+php artisan serve
+```
+
+Buka `http://127.0.0.1:8000`. Akun admin dan mahasiswa dibuat dari nilai `SEED_*` di `.env`.
+
+## Pengujian
+
+```bash
+php artisan test
+```

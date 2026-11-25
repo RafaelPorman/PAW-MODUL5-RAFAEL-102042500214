@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use RuntimeException;
 
 class AdminSeeder extends Seeder
 {
@@ -13,26 +14,37 @@ class AdminSeeder extends Seeder
      */
     public function run(): void
     {
-        // 1. Akun Admin Perpustakaan
-        if (!User::where('email', 'admin@telkomlibrary.ac.id')->exists()) {
-            User::create([
-                'name'              => 'Admin Perpustakaan',
-                'email'             => 'admin@telkomlibrary.ac.id',
-                'password'          => Hash::make('admin123'),
-                'email_verified_at' => now(),
-                'role'              => 'admin',
-            ]);
-        }
+        $accounts = [
+            [
+                'name' => 'Admin Perpustakaan',
+                'email' => config('app.seed_accounts.admin_email'),
+                'password' => config('app.seed_accounts.admin_password'),
+                'role' => 'admin',
+            ],
+            [
+                'name' => 'Rio Mahasiswa',
+                'email' => config('app.seed_accounts.student_email'),
+                'password' => config('app.seed_accounts.student_password'),
+                'role' => 'mahasiswa',
+            ],
+        ];
 
-        // 2. Akun Mahasiswa Dummy untuk Pengujian Role & Middleware
-        if (!User::where('email', 'mahasiswa@telkomlibrary.ac.id')->exists()) {
-            User::create([
-                'name'              => 'Rio Mahasiswa',
-                'email'             => 'mahasiswa@telkomlibrary.ac.id',
-                'password'          => Hash::make('mahasiswa123'),
-                'email_verified_at' => now(),
-                'role'              => 'mahasiswa',
-            ]);
+        foreach ($accounts as $account) {
+            if (empty($account['email']) || empty($account['password'])) {
+                throw new RuntimeException(
+                    'Set SEED_ADMIN_EMAIL, SEED_ADMIN_PASSWORD, SEED_STUDENT_EMAIL, and SEED_STUDENT_PASSWORD in .env before seeding accounts.'
+                );
+            }
+
+            User::firstOrCreate(
+                ['email' => $account['email']],
+                [
+                    'name' => $account['name'],
+                    'password' => Hash::make($account['password']),
+                    'email_verified_at' => now(),
+                    'role' => $account['role'],
+                ]
+            );
         }
     }
 }
