@@ -16,6 +16,9 @@ class Peminjaman extends Model
         'buku_id',
         'tanggal_pinjam',
         'tanggal_kembali',
+        'tanggal_jatuh_tempo',
+        'tanggal_pengembalian_aktual',
+        'denda',
         'status',
     ];
 

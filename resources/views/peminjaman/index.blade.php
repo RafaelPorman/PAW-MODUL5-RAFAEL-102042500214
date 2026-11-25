@@ -21,7 +21,9 @@
                         <th>Nama Anggota</th>
                         <th>Judul Buku</th>
                         <th>Tanggal Pinjam</th>
+                        <th>Batas Kembali</th>
                         <th>Tanggal Kembali</th>
+                        <th>Denda</th>
                         <th class="text-center">Status</th>
                         <th class="text-end pe-3" style="width: 180px;">Aksi</th>
                     </tr>
@@ -34,12 +36,20 @@
                             <td>{{ $item->buku->judul ?? '-' }}</td>
                             <td>{{ \Carbon\Carbon::parse($item->tanggal_pinjam)->translatedFormat('d F Y') }}</td>
                             <td>
+                                @if($item->tanggal_jatuh_tempo)
+                                    {{ \Carbon\Carbon::parse($item->tanggal_jatuh_tempo)->translatedFormat('d F Y') }}
+                                @else
+                                    {{ \Carbon\Carbon::parse($item->tanggal_pinjam)->addDays(7)->translatedFormat('d F Y') }}
+                                @endif
+                            </td>
+                            <td>
                                 @if($item->tanggal_kembali)
                                     <span class="text-dark">{{ \Carbon\Carbon::parse($item->tanggal_kembali)->translatedFormat('d F Y') }}</span>
                                 @else
                                     <span class="text-muted">Belum dikembalikan</span>
                                 @endif
                             </td>
+                            <td>Rp {{ number_format((int) ($item->denda ?? 0), 0, ',', '.') }}</td>
                             <td class="text-center">
                                 @if($item->status === 'Dipinjam')
                                     <span class="badge bg-secondary px-3 py-2">Dipinjam</span>
@@ -73,7 +83,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="text-center py-4 text-muted">
+                            <td colspan="9" class="text-center py-4 text-muted">
                                 Belum ada data peminjaman buku.
                             </td>
                         </tr>

@@ -7,6 +7,7 @@ use App\Models\Buku;
 use App\Models\Peminjaman;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Carbon\Carbon;
 
 class PeminjamanController extends Controller
 {
@@ -70,6 +71,8 @@ class PeminjamanController extends Controller
                     'buku_id' => $request->buku_id,
                     'tanggal_pinjam' => $request->tanggal_pinjam,
                     'tanggal_kembali' => null,
+                    'tanggal_jatuh_tempo' => Carbon::parse($request->tanggal_pinjam)->addDays(7)->toDateString(),
+                    'denda' => 0,
                     'status' => 'Dipinjam',
                 ]);
             });
@@ -108,10 +111,20 @@ class PeminjamanController extends Controller
                 $buku = Buku::lockForUpdate()->findOrFail($peminjaman->buku_id);
                 $buku->increment('stok');
 
-                // Update status dan tanggal kembali
+                $tanggalActual = now()->startOfDay();
+                $tanggalJatuhTempo = $peminjaman->tanggal_jatuh_tempo
+                    ? Carbon::parse($peminjaman->tanggal_jatuh_tempo)->startOfDay()
+                    : Carbon::parse($peminjaman->tanggal_pinjam)->addDays(7)->startOfDay();
+                $hariTerlambat = $tanggalActual->gt($tanggalJatuhTempo)
+                    ? $tanggalJatuhTempo->diffInDays($tanggalActual)
+                    : 0;
+                $denda = $hariTerlambat * 2000;
+
                 $peminjaman->update([
                     'status' => 'Dikembalikan',
                     'tanggal_kembali' => now()->toDateString(),
+                    'tanggal_pengembalian_aktual' => now()->toDateString(),
+                    'denda' => $denda,
                 ]);
             });
 
